@@ -312,6 +312,14 @@ section > h2, .section-head { margin-bottom: 1.75rem; }
   letter-spacing: -.015em;
 }
 
+#talks time {
+  flex: none;
+  margin-left: auto;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
 #talks li span {
   flex: none;
   font-weight: 580;
