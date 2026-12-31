@@ -1,0 +1,32 @@
+name: Check site scripts
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check-jquery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for removed jQuery 2.2.0 assets
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+
+          # PR #5 removed two copies, one with an unversioned filename.
+          removed = {"js/jquery.js", "js/jquery-2.2.0.min.js"}
+          # Match script URLs and the version banner even in a renamed bundle.
+          legacy = re.compile(rb"\bjs/jquery\.js\b|\bjquery[./@ -]v?2\.2\.0\b", re.I)
+          for file in Path(".").rglob("*"):
+              if file.suffix.lower() not in {".html", ".js", ".mjs"} or not file.is_file():
+                  continue
+              if file.as_posix().lower() in removed or legacy.search(file.read_bytes()):
+                  raise SystemExit(f"{file} contains or references a removed jQuery asset")
